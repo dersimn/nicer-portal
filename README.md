@@ -24,6 +24,81 @@ Inspired by [hobbyquaker/nice-portal](https://github.com/hobbyquaker/nice-portal
   - **Escape** — clear the search.
   - **Any character** — starts searching immediately, from anywhere.
 
+## Installation
+
+The portal is just static files, so installing it means putting them in a
+directory your web server serves. Pick one of these:
+
+**With git** (easiest to keep up to date):
+
+```sh
+git clone --depth 1 https://github.com/dersimn/nicer-portal.git
+cd nicer-portal
+```
+
+To update later, run `git pull` in that directory. This works in the shallow
+clone too: it fetches just the new commits. Your config files are git-ignored,
+so they're never touched.
+
+To stay on a fixed release instead of following `master`, clone its tag:
+
+```sh
+git clone --depth 1 --branch v1.1.0 https://github.com/dersimn/nicer-portal.git
+cd nicer-portal
+```
+
+Git reports a "detached HEAD" here, which is expected for a tag. `git pull`
+doesn't apply to a tag checkout. To move to a newer release, list the available
+versions, then fetch and check out the one you want:
+
+```sh
+git ls-remote --tags --refs origin
+git fetch --depth 1 origin tag v1.2.0
+git checkout v1.2.0
+```
+
+**Without git** (download and unpack a release with `curl`):
+
+```sh
+mkdir nicer-portal && cd nicer-portal
+curl -L https://github.com/dersimn/nicer-portal/archive/refs/tags/v1.1.0.tar.gz | tar xz --strip-components=1
+```
+
+To get the latest development state instead of a release, use
+`https://github.com/dersimn/nicer-portal/archive/refs/heads/master.tar.gz`.
+Available versions are listed under
+[Tags](https://github.com/dersimn/nicer-portal/tags).
+
+To update, run the `curl` line again in the same directory, with the new
+version number. Unpacking over an existing install works like this:
+
+- Every file in the archive is written again, changed or not. That includes
+  the sample logos in `img/`, so don't edit those in place; add your own images
+  under new names instead.
+- Files that are new in the release are added.
+- Files you added yourself, such as your config and your own images, are left
+  alone.
+- Files that a newer release *removed* are **not** deleted; they stay behind.
+
+Leftovers are usually harmless. For a clean update, delete the portal's own
+files first (this keeps your config and `img/`):
+
+```sh
+rm -rf index.html manifest.json src vendor icons
+curl -L https://github.com/dersimn/nicer-portal/archive/refs/tags/v1.2.0.tar.gz | tar xz --strip-components=1
+```
+
+For an air-gapped host, run either one on a machine with network access and
+copy the directory over.
+
+The files the portal needs are `index.html`, `manifest.json`, `src/`, `vendor/`
+and `icons/`, plus your config. The download archive also contains this README,
+the `LICENSE` and sample logos in `img/` used by the example config. Delete what
+you don't need.
+
+Then create your config as described below, and serve the directory (see
+[Running it](#running-it)).
+
 ## Usage
 
 Copy the example config and edit it to suit your needs — that's all:
