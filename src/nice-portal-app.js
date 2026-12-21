@@ -241,7 +241,7 @@ export class NicePortalApp extends LitElement {
 
     constructor() {
         super();
-        this.heading = 'portal';
+        this.heading = 'nicer-portal';
         this.pages = [];
         this.search = '';
         this.searchOpen = false;
@@ -314,6 +314,13 @@ export class NicePortalApp extends LitElement {
         if (config.title) {
             this.heading = config.title;
             document.title = config.title;
+            // iOS reads this when the page is added to the home screen, so the
+            // shortcut is named after this instance rather than the static
+            // fallback in index.html.
+            const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+            if (appTitle) {
+                appTitle.content = config.title;
+            }
         }
         // Resolve `${...}` template expressions in hrefs against the current
         // location, so configs can point at the host shown in the browser bar.

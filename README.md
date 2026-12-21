@@ -43,8 +43,10 @@ git-ignored, so `git pull` updates the portal without touching them. If none of
 them can be loaded, or the one found can't be parsed, the page shows a notice
 with a link back to this documentation.
 
-[config.example.yaml](config.example.yaml) demonstrates every option. Each tile
-takes:
+[config.example.yaml](config.example.yaml) demonstrates every option. The
+top-level `title` is shown in the toolbar, used as the browser tab title, and
+suggested as the name when adding the portal to the iOS home screen. Without it,
+`nicer-portal` is used. Each tile takes:
 
 | field   | required | description                                            |
 | ------- | -------- | ------------------------------------------------------ |
