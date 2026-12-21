@@ -10,23 +10,23 @@ pages:
         title: Just a URL with title
       # Image only, no title text
       - href: https://just.url.with.image
-        img: https://placehold.co/152x100
+        img: img/examples/152x100.svg
       # Tiles with title and image
       - href: https://just.url.with.image
-        img: https://placehold.co/152x80
+        img: img/examples/152x80.svg
         title: This title is too long and will be truncated
       # Larger images will be scaled down to fit
       - href: https://just.url.with.image.wide
-        img: https://placehold.co/1000x100
+        img: img/examples/1000x100.svg
       - href: https://just.url.with.image.tall
-        img: https://placehold.co/100x1000
+        img: img/examples/100x1000.svg
       # hrefs support JavaScript template expressions, evaluated against the
       # current browser location (so the host/IP need not be known up front).
       # Quote the value so YAML doesn't choke on the `:` and `{`.
       - href: "${protocol}//${hostname}:${port + 1000}/foo"
         title: This host, port + 1000
         tags: dynamic relative template
-        img: https://placehold.co/152x80
+        img: img/examples/152x80.svg
 
   - title: Services
     tiles:

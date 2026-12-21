@@ -26,15 +26,25 @@ Inspired by [hobbyquaker/nice-portal](https://github.com/hobbyquaker/nice-portal
 
 ## Usage
 
-Edit the config to suit your needs — that's all. The app loads the first file it
-finds, in this order:
+Copy the example config and edit it to suit your needs — that's all:
+
+```sh
+cp config.example.yaml config.yaml
+```
+
+The app loads the first file it finds next to `index.html`, in this order:
 
 1. `config.yaml`
 2. `config.yml`
 3. `config.json`
 
-So you can write the config in either YAML or JSON. A YAML starting point is
-provided in [config.yaml](config.yaml). Each tile takes:
+So you can write the config in either YAML or JSON. Your own config files are
+git-ignored, so `git pull` updates the portal without touching them. If none of
+them can be loaded, or the one found can't be parsed, the page shows a notice
+with a link back to this documentation.
+
+[config.example.yaml](config.example.yaml) demonstrates every option. Each tile
+takes:
 
 | field   | required | description                                            |
 | ------- | -------- | ------------------------------------------------------ |
@@ -92,7 +102,7 @@ pages:
 It's just static files — serve the directory with any web server, then open the
 printed URL in a browser.
 
-A server is needed only because the app `fetch`es `config.json`; opening
+A server is needed only because the app `fetch`es its config file; opening
 `index.html` via `file://` is blocked by browser CORS rules.
 
 **Python** (if you have it on hand):
@@ -111,6 +121,22 @@ docker run --rm -p 8080:80 -v "$PWD":/usr/share/nginx/html:ro nginx:alpine
 
 Either way the container/server only reads static files; nothing reaches out to
 the network, so it works the same air-gapped.
+
+## App icon
+
+The portal can be added to a phone's home screen or installed as an app. The
+icon source is [icons/icon.svg](icons/icon.svg) (also used as the favicon). iOS
+only accepts PNG for home-screen icons, and Android needs PNG for maskable
+icons, so PNG renders with a full-bleed background sit next to it. After
+changing the SVG, regenerate them (needs `rsvg-convert`, e.g.
+`brew install librsvg`):
+
+```sh
+sed 's/ rx="96"//' icons/icon.svg > /tmp/icon-fullbleed.svg
+rsvg-convert -w 180 -h 180 /tmp/icon-fullbleed.svg -o icons/apple-touch-icon.png
+rsvg-convert -w 192 -h 192 /tmp/icon-fullbleed.svg -o icons/icon-192.png
+rsvg-convert -w 512 -h 512 /tmp/icon-fullbleed.svg -o icons/icon-512.png
+```
 
 ## Updating the vendored libraries
 

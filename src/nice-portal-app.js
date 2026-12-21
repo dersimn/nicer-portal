@@ -2,6 +2,9 @@ import {LitElement, html, css} from '../vendor/lit-all.min.js';
 import {load as parseYAML} from '../vendor/js-yaml.min.js';
 import './nice-portal-page.js';
 
+/** Where users are sent to learn how to write a config. */
+const DOCS_URL = 'https://github.com/dersimn/nicer-portal#usage';
+
 /**
  * The portal application: loads its config (config.yaml > config.yml >
  * config.json), renders pages of tiles, provides tag-based search and full
@@ -13,7 +16,10 @@ export class NicePortalApp extends LitElement {
         pages: {state: true},
         search: {state: true},
         searchOpen: {type: Boolean, reflect: true, attribute: 'search-open'},
-        themeMode: {state: true}
+        themeMode: {state: true},
+        // 'loading' | 'ready' | 'missing' | 'invalid'
+        configStatus: {state: true},
+        configError: {state: true}
     };
 
     static styles = css`
@@ -156,6 +162,47 @@ export class NicePortalApp extends LitElement {
             color: var(--muted, #90a4ae);
         }
 
+        .notice {
+            max-width: 560px;
+            margin: 48px auto 0;
+            padding: 24px;
+            border-radius: 3px;
+            background-color: var(--tile-bg, #263238);
+            color: var(--tile-fg, #cfd8dc);
+            box-shadow: 0 1px 3px var(--tile-shadow, rgba(0, 0, 0, 0.4));
+            line-height: 1.5;
+        }
+
+        .notice h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--heading-fg, #eceff1);
+        }
+
+        .notice p {
+            margin: 8px 0 0;
+        }
+
+        .notice code,
+        .notice pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+        }
+
+        .notice pre {
+            margin: 8px 0 0;
+            padding: 8px 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            border-radius: 3px;
+            background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+        }
+
+        .notice a {
+            color: var(--accent, #4dd0e1);
+        }
+
         /* Small screens: collapse the inline search behind a magnifier button.
            Tapping it expands the field across the bar (with a back arrow to
            dismiss) and hides the title and theme toggle to make room. */
@@ -198,6 +245,8 @@ export class NicePortalApp extends LitElement {
         this.pages = [];
         this.search = '';
         this.searchOpen = false;
+        this.configStatus = 'loading';
+        this.configError = '';
         this._allPages = [];
         this.themeMode = this._readThemeMode();
         this._onKeydown = this._onKeydown.bind(this);
@@ -251,10 +300,14 @@ export class NicePortalApp extends LitElement {
                 return;
             } catch (error) {
                 console.error(`Failed to parse ${url}`, error);
-                return; // file exists but is broken — surface it, don't fall back
+                // The file exists but is broken: surface it, don't fall back.
+                this.configError = `${url.replace('./', '')}: ${error.message}`;
+                this.configStatus = 'invalid';
+                return;
             }
         }
         console.error('No config found (looked for config.yaml, config.yml, config.json).');
+        this.configStatus = 'missing';
     }
 
     _applyConfig(config) {
@@ -272,6 +325,7 @@ export class NicePortalApp extends LitElement {
             }))
         }));
         this.pages = this._allPages;
+        this.configStatus = 'ready';
     }
 
     /** Variables exposed to href template expressions. */
@@ -371,20 +425,58 @@ export class NicePortalApp extends LitElement {
                     ${this._themeIcon()}
                 </button>
             </header>
-            <div id="content">
-                ${visible.map(
-                    page => html`
-                        <nice-portal-page
-                            heading=${page.title}
-                            .tiles=${page.tiles}
-                        ></nice-portal-page>
-                    `
-                )}
-                ${visible.length === 0
-                    ? html`<div class="empty">No matches.</div>`
-                    : ''}
-            </div>
+            <div id="content">${this._renderContent(visible)}</div>
         `;
+    }
+
+    _renderContent(visible) {
+        switch (this.configStatus) {
+            case 'loading':
+                return '';
+            case 'missing':
+                return html`
+                    <div class="notice" role="alert">
+                        <h2>No config found</h2>
+                        <p>
+                            None of <code>config.yaml</code>, <code>config.yml</code> or
+                            <code>config.json</code> could be loaded from the directory
+                            this page is served from.
+                        </p>
+                        <p>
+                            To get started, copy <code>config.example.yaml</code> to
+                            <code>config.yaml</code> and edit it. See the
+                            <a href=${DOCS_URL} target="_blank" rel="noopener">documentation</a>
+                            for the config format.
+                        </p>
+                    </div>
+                `;
+            case 'invalid':
+                return html`
+                    <div class="notice" role="alert">
+                        <h2>Config could not be parsed</h2>
+                        <pre>${this.configError}</pre>
+                        <p>
+                            See the
+                            <a href=${DOCS_URL} target="_blank" rel="noopener">documentation</a>
+                            for the config format.
+                        </p>
+                    </div>
+                `;
+            default:
+                return html`
+                    ${visible.map(
+                        page => html`
+                            <nice-portal-page
+                                heading=${page.title}
+                                .tiles=${page.tiles}
+                            ></nice-portal-page>
+                        `
+                    )}
+                    ${visible.length === 0
+                        ? html`<div class="empty">No matches.</div>`
+                        : ''}
+                `;
+        }
     }
 
     /** Pages filtered by the current search terms (all terms must match tags/title). */
