@@ -38,7 +38,20 @@ cd nicer-portal
 
 To update later, run `git pull` in that directory. This works in the shallow
 clone too: it fetches just the new commits. Your config files are git-ignored,
-so they're never touched.
+so they're never touched. Neither is `img/`, the place for your own images: the
+portal ships no files there.
+
+> **Upgrading from v1.x:** up to v1.1.0 the portal shipped sample logos in
+> `img/`. They are gone now, so `git pull` (or checking out a newer tag) deletes
+> the ones you didn't change, and refuses to run if you replaced any. Back up
+> `img/` once and restore it afterwards:
+>
+> ```sh
+> cp -R img img-backup
+> git checkout -- img
+> git pull
+> mkdir -p img && cp -R img-backup/. img/
+> ```
 
 To stay on a fixed release instead of following `master`, clone its tag:
 
@@ -73,8 +86,8 @@ To update, run the `curl` line again in the same directory, with the new
 version number. Unpacking over an existing install works like this:
 
 - Every file in the archive is written again, changed or not. That includes
-  the sample logos in `img/`, so don't edit those in place; add your own images
-  under new names instead.
+  the sample images in `test-img/`, so don't edit those in place. Put your own
+  images in `img/` instead; the archive contains no such directory.
 - Files that are new in the release are added.
 - Files you added yourself, such as your config and your own images, are left
   alone.
@@ -84,7 +97,7 @@ Leftovers are usually harmless. For a clean update, delete the portal's own
 files first (this keeps your config and `img/`):
 
 ```sh
-rm -rf index.html manifest.json src vendor icons
+rm -rf index.html manifest.json src vendor icons test-img
 curl -L https://github.com/dersimn/nicer-portal/archive/refs/tags/v1.2.0.tar.gz | tar xz --strip-components=1
 ```
 
@@ -93,8 +106,9 @@ copy the directory over.
 
 The files the portal needs are `index.html`, `manifest.json`, `src/`, `vendor/`
 and `icons/`, plus your config. The download archive also contains this README,
-the `LICENSE` and sample logos in `img/` used by the example config. Delete what
-you don't need.
+the `LICENSE` and the sample images in `test-img/` used by the example config
+(the logos have [their own licenses](test-img/logos/README.md)). Delete what you
+don't need.
 
 Then create your config as described below, and serve the directory (see
 [Running it](#running-it)).

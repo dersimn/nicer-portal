@@ -2,7 +2,7 @@
 # archive tarballs, `git archive`). A `git clone` still gets everything.
 #
 # README.md stays in so users have the docs at hand, LICENSE because the
-# license requires it, and the sample logos in img/ because
-# config.example.yaml uses them.
+# license requires it, and the sample images in test-img/
+# because config.example.yaml uses them.
 .gitattributes export-ignore
 .gitignore     export-ignore
