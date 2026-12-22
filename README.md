@@ -41,7 +41,7 @@ clone too: it fetches just the new commits. Your config files are git-ignored,
 so they're never touched. Neither is `img/`, the place for your own images: the
 portal ships no files there.
 
-> **Upgrading from v1.x:** up to v1.1.0 the portal shipped sample logos in
+> **Upgrading from v1.1.0 or older:** these versions shipped sample logos in
 > `img/`. They are gone now, so `git pull` (or checking out a newer tag) deletes
 > the ones you didn't change, and refuses to run if you replaced any. Back up
 > `img/` once and restore it afterwards:
@@ -56,7 +56,7 @@ portal ships no files there.
 To stay on a fixed release instead of following `master`, clone its tag:
 
 ```sh
-git clone --depth 1 --branch v1.1.0 https://github.com/dersimn/nicer-portal.git
+git clone --depth 1 --branch v1.2.0 https://github.com/dersimn/nicer-portal.git
 cd nicer-portal
 ```
 
@@ -74,7 +74,7 @@ git checkout v1.2.0
 
 ```sh
 mkdir nicer-portal && cd nicer-portal
-curl -L https://github.com/dersimn/nicer-portal/archive/refs/tags/v1.1.0.tar.gz | tar xz --strip-components=1
+curl -L https://github.com/dersimn/nicer-portal/archive/refs/tags/v1.2.0.tar.gz | tar xz --strip-components=1
 ```
 
 To get the latest development state instead of a release, use
